@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Hub</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600&family=IBM+Plex+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/carbon/styles.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="cds--g10">
+
+  <header class="cds--header" role="banner" aria-label="Research Hub">
+    <button class="cds--header__action app-menu-btn" id="menu-toggle" type="button"
+            aria-label="Ouvrir le menu" aria-controls="sidenav" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">
+        <path d="M4 6H28V8H4zM4 24H28V26H4zM4 12H28V14H4zM4 18H28V20H4z"></path>
+      </svg>
+    </button>
+    <a class="cds--header__name" href="#/">
+      <span class="cds--header__name--prefix">Research</span>&nbsp;Hub
+    </a>
+    <div class="cds--header__global">
+      <button class="cds--header__action" id="theme-toggle" type="button" aria-label="Changer de thème">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M13.503 5.414a15.076 15.076 0 0 0 11.593 18.194a11.113 11.113 0 0 1-7.975 3.39c-.138 0-.278.005-.418 0a11.094 11.094 0 0 1-3.2-21.584M14.98 3a1.002 1.002 0 0 0-.175.016a13.096 13.096 0 0 0 1.825 25.981c.164.006.328 0 .49 0a13.072 13.072 0 0 0 10.703-5.555a1.01 1.01 0 0 0-.783-1.565A13.08 13.08 0 0 1 15.89 4.38A1.015 1.015 0 0 0 14.98 3z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-overlay" id="overlay"></div>
+
+  <nav class="app-sidenav" id="sidenav" aria-label="Navigation principale">
+    <p class="app-sidenav__title">Navigation</p>
+    <ul class="app-sidenav__list">
+      <li><a class="app-sidenav__link" href="#/" data-nav="dashboard">Tableau de bord</a></li>
+      <li><a class="app-sidenav__link" href="#/entries" data-nav="entries">Toutes les entrées</a></li>
+      <li><a class="app-sidenav__link" href="#/entries/new" data-nav="new">Nouvelle entrée</a></li>
+      <li><a class="app-sidenav__link" href="#/topics" data-nav="topics">Sujets</a></li>
+    </ul>
+  </nav>
+
+  <main class="app-main" id="main">
+    <div class="app-container" id="view" tabindex="-1"></div>
+  </main>
+
+  <div class="app-toasts" id="toasts" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/marked.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/purify.min.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

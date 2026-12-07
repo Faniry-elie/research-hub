@@ -1,0 +1,7 @@
+nssm install ResearchHub "F:\mems\centralisation_recherche\.venv\Scripts\python.exe" "serve.py"
+nssm set ResearchHub AppDirectory "F:\mems\centralisation_recherche\"
+nssm set ResearchHub DisplayName "Research Hub (Flask)"
+nssm set ResearchHub Start SERVICE_AUTO_START
+nssm set ResearchHub AppStdout "F:\mems\centralisation_recherche\logs\service.log"
+nssm set ResearchHub AppStderr "F:\mems\centralisation_recherche\logs\service-error.log"
+nssm set ResearchHub AppRotateFiles 1
