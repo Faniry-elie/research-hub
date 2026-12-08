@@ -1,9 +1,8 @@
 venv/
 .venv/
-logs/
 __pycache__/
 *.pyc
-
+logs/
 # Secrets et configuration locale
 .env
 

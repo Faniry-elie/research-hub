@@ -65,6 +65,9 @@ export async function entryDetailView(root, ctx) {
         <h1 class="page-title">${esc(entry.title)}</h1>
       </div>
       <div class="page-actions">
+        <button class="cds--btn cds--btn--primary" id="btn-export-pdf" type="button" ${entry.answer ? "" : "disabled"}>
+          <span>Enregistrer en tant que PDF</span>
+        </button>
         <a class="cds--btn cds--btn--tertiary" href="#/entries/${id}/edit">
           <span>Modifier</span>${icon("edit", 16, "cds--btn__icon")}
         </a>
@@ -116,6 +119,54 @@ export async function entryDetailView(root, ctx) {
       }
     })
   );
+
+  root.querySelector("#btn-export-pdf").addEventListener("click", () => {
+    const markdown = root.querySelector(".detail-section--answer .markdown");
+    if (!markdown) {
+      toast("Aucune réponse à exporter.", "error");
+      return;
+    }
+
+    const printPage = document.createElement("main");
+    printPage.className = "pdf-page";
+    const tocContainer = document.createElement("div");
+    tocContainer.className = "pdf-toc";
+    const toc = root.querySelector(".detail-section--answer .markdown-toc");
+    if (toc) tocContainer.append(toc.cloneNode(true));
+    printPage.append(tocContainer, markdown.cloneNode(true));
+    document.body.append(printPage);
+
+    const previousTitle = document.title;
+    const bodyWasDark = document.body.classList.contains("cds--g100");
+    const highlightLight = document.getElementById("highlight-theme-light");
+    const highlightDark = document.getElementById("highlight-theme-dark");
+    const highlightLightWasDisabled = highlightLight.disabled;
+    const highlightDarkWasDisabled = highlightDark.disabled;
+    document.body.classList.add("pdf-export");
+    document.body.classList.add("cds--g10");
+    document.body.classList.remove("cds--g100");
+    highlightLight.disabled = false;
+    highlightDark.disabled = true;
+    document.title = "Réponse - Research Hub";
+    const cleanup = () => {
+      window.removeEventListener("afterprint", cleanup);
+      printPage.remove();
+      document.body.classList.remove("pdf-export");
+      document.body.classList.toggle("cds--g10", !bodyWasDark);
+      document.body.classList.toggle("cds--g100", bodyWasDark);
+      highlightLight.disabled = highlightLightWasDisabled;
+      highlightDark.disabled = highlightDarkWasDisabled;
+      document.title = previousTitle;
+    };
+    window.addEventListener("afterprint", cleanup, { once: true });
+
+    try {
+      window.print();
+    } catch (error) {
+      cleanup();
+      toast(`Impossible de lancer l’impression : ${error.message}`, "error");
+    }
+  });
 
   root.querySelectorAll("[data-toc-target]").forEach((link) =>
     link.addEventListener("click", (event) => {
