@@ -1,3 +1,18 @@
 venv/
+.venv/
 __pycache__/
+*.pyc
+
+# Secrets et configuration locale
 .env
+
+# Journaux et sauvegardes de base
+logs/
+*.log
+backup.sql
+
+# Système / éditeur
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
