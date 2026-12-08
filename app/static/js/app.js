@@ -10,7 +10,10 @@ const view = document.getElementById("view");
 const sidenav = document.getElementById("sidenav");
 const overlay = document.getElementById("overlay");
 const menuButton = document.getElementById("menu-toggle");
+const header = document.querySelector(".cds--header");
 const desktopNavigation = window.matchMedia("(min-width: 66rem)");
+const ENTRY_DETAIL_NAV_IDLE_DELAY = 2000;
+let entryDetailNavIdleTimer = null;
 
 const routes = [
   { pattern: /^\/$/, view: dashboardView, nav: "dashboard", title: "Tableau de bord" },
@@ -63,6 +66,39 @@ desktopNavigation.addEventListener("change", () => {
   updateMenuButton();
 });
 
+/* ---------- Masquage du bandeau sur le détail d'une entrée ---------- */
+function clearEntryDetailNavIdleTimer() {
+  clearTimeout(entryDetailNavIdleTimer);
+  entryDetailNavIdleTimer = null;
+}
+
+function scheduleEntryDetailNavHide() {
+  clearEntryDetailNavIdleTimer();
+  if (
+    !document.body.classList.contains("entry-detail") ||
+    header.contains(document.activeElement)
+  ) {
+    return;
+  }
+
+  entryDetailNavIdleTimer = setTimeout(() => {
+    document.body.classList.add("entry-detail-nav-hidden");
+  }, ENTRY_DETAIL_NAV_IDLE_DELAY);
+}
+
+function revealEntryDetailNav() {
+  if (!document.body.classList.contains("entry-detail")) return;
+  document.body.classList.remove("entry-detail-nav-hidden");
+  scheduleEntryDetailNavHide();
+}
+
+document.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "touch") revealEntryDetailNav();
+});
+document.addEventListener("keydown", revealEntryDetailNav);
+document.addEventListener("focusin", revealEntryDetailNav);
+header.addEventListener("focusout", scheduleEntryDetailNavHide);
+
 /* ---------- Thème clair / sombre ---------- */
 function applyTheme(theme) {
   document.body.classList.remove("cds--g10", "cds--g100");
@@ -95,6 +131,11 @@ async function render() {
     .map((route) => ({ route, match: path.match(route.pattern) }))
     .find((item) => item.match);
 
+  clearEntryDetailNavIdleTimer();
+  const isEntryDetail = Boolean(found && found.route.view === entryDetailView);
+  document.body.classList.toggle("entry-detail", isEntryDetail);
+  document.body.classList.remove("entry-detail-nav-hidden");
+
   setMenu(false);
   document.querySelectorAll("[data-nav]").forEach((link) => {
     if (found && link.dataset.nav === found.route.nav) link.setAttribute("aria-current", "page");
@@ -120,6 +161,7 @@ async function render() {
 
   try {
     await found.route.view(view, ctx);
+    if (!ctx.isStale() && isEntryDetail) scheduleEntryDetailNavHide();
   } catch (err) {
     if (!ctx.isStale()) view.innerHTML = inlineError(err.message);
   }
