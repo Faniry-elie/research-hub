@@ -61,14 +61,65 @@ export function icon(name, size = 16, cls = "") {
   return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">${paths}</svg>`;
 }
 
+if (window.hljs && !window.hljs.getLanguage("git")) {
+  window.hljs.registerLanguage("git", (hljs) => ({
+    name: "Git",
+    case_insensitive: true,
+    contains: [
+      hljs.QUOTE_STRING_MODE,
+      hljs.APOS_STRING_MODE,
+      { scope: "comment", begin: /#/, end: /$/ },
+      { scope: "built_in", match: /\bgit\b/ },
+      {
+        scope: "keyword",
+        match: /\b(?:add|am|bisect|branch|bundle|checkout|cherry-pick|clean|clone|commit|diff|fetch|grep|init|log|merge|mv|pull|push|rebase|remote|reset|restore|revert|rm|show|stash|status|switch|tag|worktree)\b/,
+      },
+      { scope: "attr", match: /--?[a-z][\w-]*/ },
+      { scope: "number", match: /\b\d+\b/ },
+    ],
+  }));
+}
+
 /** Convertit du Markdown en HTML nettoyé (marked + DOMPurify chargés dans index.html). */
+function highlightCodeBlocks(html) {
+  if (!window.hljs || !window.DOMPurify) return html;
+
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const aliases = {
+    shell: "bash",
+    sh: "bash",
+    zsh: "bash",
+    ps: "powershell",
+    ps1: "powershell",
+    pwsh: "powershell",
+  };
+
+  template.content.querySelectorAll("pre code").forEach((code) => {
+    const declared = [...code.classList]
+      .find((name) => name.startsWith("language-"))
+      ?.slice("language-".length)
+      .toLowerCase();
+    const language = aliases[declared] || declared;
+    const source = code.textContent;
+    const highlighted = language && window.hljs.getLanguage(language)
+      ? window.hljs.highlight(source, { language, ignoreIllegals: true })
+      : window.hljs.highlightAuto(source);
+
+    code.innerHTML = window.DOMPurify.sanitize(highlighted.value);
+    code.classList.add("hljs");
+  });
+
+  return template.innerHTML;
+}
+
 export function renderMarkdown(text) {
   if (!window.marked || !window.DOMPurify) {
     // Repli : texte brut si les bibliothèques n'ont pas pu se charger
     return `<p class="prose">${esc(text)}</p>`;
   }
   const html = window.marked.parse(text, { gfm: true, breaks: true });
-  return window.DOMPurify.sanitize(html);
+  return highlightCodeBlocks(window.DOMPurify.sanitize(html));
 }
 
 export function renderMarkdownWithToc(text) {

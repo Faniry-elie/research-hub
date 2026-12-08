@@ -67,6 +67,8 @@ desktopNavigation.addEventListener("change", () => {
 function applyTheme(theme) {
   document.body.classList.remove("cds--g10", "cds--g100");
   document.body.classList.add(theme === "dark" ? "cds--g100" : "cds--g10");
+  document.getElementById("highlight-theme-light").disabled = theme === "dark";
+  document.getElementById("highlight-theme-dark").disabled = theme !== "dark";
   localStorage.setItem("theme", theme);
 }
 applyTheme(

@@ -5,10 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Research Hub</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600&family=IBM+Plex+Mono:wght@400&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/carbon/styles.min.css') }}">
+  <link id="highlight-theme-light" rel="stylesheet" href="{{ url_for('static', filename='vendor/highlight/styles/github.min.css') }}">
+  <link id="highlight-theme-dark" rel="stylesheet" href="{{ url_for('static', filename='vendor/highlight/styles/github-dark.min.css') }}" disabled>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body class="cds--g10">
@@ -51,9 +50,12 @@
   <div class="app-toasts" id="toasts" aria-live="polite"></div>
   <div id="modal-root"></div>
 
-  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
   <script src="{{ url_for('static', filename='vendor/marked.min.js') }}"></script>
   <script src="{{ url_for('static', filename='vendor/purify.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/highlight/highlight.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/highlight/languages/bash.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/highlight/languages/powershell.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/highlight/languages/json.min.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
