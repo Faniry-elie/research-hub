@@ -10,6 +10,7 @@ const view = document.getElementById("view");
 const sidenav = document.getElementById("sidenav");
 const overlay = document.getElementById("overlay");
 const menuButton = document.getElementById("menu-toggle");
+const desktopNavigation = window.matchMedia("(min-width: 66rem)");
 
 const routes = [
   { pattern: /^\/$/, view: dashboardView, nav: "dashboard", title: "Tableau de bord" },
@@ -20,15 +21,47 @@ const routes = [
   { pattern: /^\/topics$/, view: topicsView, nav: "topics", title: "Sujets" },
 ];
 
-/* ---------- Menu latéral (mobile) ---------- */
+/* ---------- Menu latéral ---------- */
+function updateMenuButton() {
+  const expanded = desktopNavigation.matches
+    ? !sidenav.classList.contains("is-collapsed")
+    : sidenav.classList.contains("is-open");
+  menuButton.setAttribute("aria-expanded", String(expanded));
+  menuButton.setAttribute(
+    "aria-label",
+    desktopNavigation.matches
+      ? (expanded ? "Réduire la navigation" : "Afficher la navigation")
+      : (expanded ? "Fermer le menu" : "Ouvrir le menu")
+  );
+}
+
 function setMenu(open) {
   sidenav.classList.toggle("is-open", open);
   overlay.classList.toggle("is-active", open);
-  menuButton.setAttribute("aria-expanded", String(open));
+  updateMenuButton();
 }
-menuButton.addEventListener("click", () => setMenu(!sidenav.classList.contains("is-open")));
+if (localStorage.getItem("sidenav-collapsed") === "true") {
+  sidenav.classList.add("is-collapsed");
+}
+document.body.classList.toggle("sidenav-collapsed", sidenav.classList.contains("is-collapsed"));
+updateMenuButton();
+menuButton.addEventListener("click", () => {
+  if (desktopNavigation.matches) {
+    const collapsed = !sidenav.classList.contains("is-collapsed");
+    sidenav.classList.toggle("is-collapsed", collapsed);
+    document.body.classList.toggle("sidenav-collapsed", collapsed);
+    localStorage.setItem("sidenav-collapsed", String(collapsed));
+    updateMenuButton();
+  } else {
+    setMenu(!sidenav.classList.contains("is-open"));
+  }
+});
 overlay.addEventListener("click", () => setMenu(false));
 document.addEventListener("keydown", (event) => event.key === "Escape" && setMenu(false));
+desktopNavigation.addEventListener("change", () => {
+  setMenu(false);
+  updateMenuButton();
+});
 
 /* ---------- Thème clair / sombre ---------- */
 function applyTheme(theme) {

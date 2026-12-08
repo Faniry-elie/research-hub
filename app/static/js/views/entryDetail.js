@@ -1,7 +1,7 @@
 import { api } from "../api.js";
 import { kindTag } from "../components.js";
 import { confirmModal, toast } from "../ui.js";
-import { esc, fieldLabels, formatDate, icon, renderMarkdown, safeUrl, splitTags } from "../utils.js";
+import { esc, fieldLabels, formatDate, icon, renderMarkdownWithToc, safeUrl, splitTags } from "../utils.js";
 export async function entryDetailView(root, ctx) {
   const id = Number(ctx.args[0]);
   const entry = await api.entries.get(id);
@@ -11,26 +11,47 @@ export async function entryDetailView(root, ctx) {
   const link = safeUrl(entry.url);
   const tags = splitTags(entry.tags);
 
-    const section = (key, title, text, markdown = false) => `
-    <section class="cds--tile detail-section detail-section--${key}">
-      <div class="detail-section__head">
-        <h2 class="detail-section__title">${esc(title)}</h2>
-        ${
-          text
-            ? `<button class="cds--btn cds--btn--ghost cds--btn--sm" type="button" data-copy="${key}">
-                 <span>Copier</span>${icon("copy", 16, "cds--btn__icon")}
-               </button>`
-            : ""
-        }
-      </div>
-      ${
-        !text
-          ? `<p class="prose prose--empty">Rien n'a été enregistré ici.</p>`
-          : markdown
-            ? `<div class="markdown">${renderMarkdown(text)}</div>`
-            : `<p class="prose">${esc(text)}</p>`
-      }
-    </section>`;
+  const section = (key, title, text, markdown = false) => {
+    let content = `<p class="prose">${esc(text)}</p>`;
+    if (!text) {
+      content = `<p class="prose prose--empty">Rien n'a été enregistré ici.</p>`;
+    } else if (markdown) {
+      const rendered = renderMarkdownWithToc(text);
+      const toc = rendered.toc.length
+        ? `<nav class="markdown-toc" aria-label="Sommaire de la réponse">
+             <h3 class="markdown-toc__title">Sommaire</h3>
+             <ol class="markdown-toc__list">
+               ${rendered.toc
+                 .map(
+                   (item) => `<li class="markdown-toc__item markdown-toc__item--level-${item.level}">
+                     <a href="#${esc(item.id)}" data-toc-target="${esc(item.id)}">${esc(item.title)}</a>
+                   </li>`
+                 )
+                 .join("")}
+             </ol>
+           </nav>`
+        : "";
+      content = `<div class="answer-content-layout">
+        <div class="markdown">${rendered.html}</div>
+        ${toc}
+      </div>`;
+    }
+
+    return `
+      <section class="cds--tile detail-section detail-section--${key}">
+        <div class="detail-section__head">
+          <h2 class="detail-section__title">${esc(title)}</h2>
+          ${
+            text
+              ? `<button class="cds--btn cds--btn--ghost cds--btn--sm" type="button" data-copy="${key}">
+                   <span>Copier</span>${icon("copy", 16, "cds--btn__icon")}
+                 </button>`
+              : ""
+          }
+        </div>
+        ${content}
+      </section>`;
+  };
 
   root.innerHTML = `
     <a class="back-link" href="#/entries">${icon("arrow-left")}<span>Toutes les entrées</span></a>
@@ -56,7 +77,7 @@ export async function entryDetailView(root, ctx) {
     <div class="detail-layout">
       <div class="detail-main">
         ${section("question", labels.question, entry.question)}
-        ${section("answer", labels.answer, entry.answer, entry.kind === "ai")}
+        ${section("answer", labels.answer, entry.answer, true)}
       </div>
 
       <aside class="cds--tile detail-meta" aria-label="Informations">
@@ -93,6 +114,16 @@ export async function entryDetailView(root, ctx) {
       } catch {
         toast("Impossible de copier automatiquement.", "error");
       }
+    })
+  );
+
+  root.querySelectorAll("[data-toc-target]").forEach((link) =>
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const heading = document.getElementById(link.dataset.tocTarget);
+      if (!heading || !root.contains(heading)) return;
+      heading.scrollIntoView({ behavior: "smooth", block: "start" });
+      heading.focus({ preventScroll: true });
     })
   );
 

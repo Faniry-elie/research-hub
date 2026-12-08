@@ -71,6 +71,36 @@ export function renderMarkdown(text) {
   return window.DOMPurify.sanitize(html);
 }
 
+export function renderMarkdownWithToc(text) {
+  const template = document.createElement("template");
+  template.innerHTML = renderMarkdown(text);
+
+  const ids = new Set([...template.content.querySelectorAll("[id]")].map((element) => element.id));
+  const toc = [...template.content.querySelectorAll("h1, h2, h3, h4, h5, h6")]
+    .map((heading) => {
+      const title = heading.textContent.trim();
+      if (!title) return null;
+
+      const slug = title
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "section";
+      let id = `answer-${slug}`;
+      let suffix = 2;
+      while (ids.has(id)) id = `answer-${slug}-${suffix++}`;
+      ids.add(id);
+
+      heading.id = id;
+      heading.tabIndex = -1;
+      return { id, title, level: Number(heading.tagName.slice(1)) };
+    })
+    .filter(Boolean);
+
+  return { html: template.innerHTML, toc };
+}
+
 // Les liens d'une réponse s'ouvrent dans un nouvel onglet, en toute sécurité
 if (window.DOMPurify) {
   window.DOMPurify.addHook("afterSanitizeAttributes", (node) => {
