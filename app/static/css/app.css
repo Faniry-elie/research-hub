@@ -183,6 +183,13 @@ body.entry-detail.entry-detail-nav-hidden .cds--header { transform: translateY(-
   body.entry-detail .cds--header { transition: none; }
 }
 
+body.entry-detail .cds--header { transition: transform 180ms ease; }
+body.entry-detail.entry-detail-nav-hidden .cds--header { transform: translateY(-100%); }
+
+@media (prefers-reduced-motion: reduce) {
+  body.entry-detail .cds--header { transition: none; }
+}
+
 .app-sidenav {
   position: fixed; top: 3rem; bottom: 0; left: 0; z-index: 7000;
   width: var(--sidenav-w);
