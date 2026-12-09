@@ -1,5 +1,5 @@
 import { api, toQuery } from "../api.js";
-import { emptyState, entryCard, inlineError, option, selectField } from "../components.js";
+import { emptyState, entryListItem, inlineError, option, selectField } from "../components.js";
 import { debounce, esc, icon } from "../utils.js";
 
 export async function entriesView(root, ctx) {
@@ -65,7 +65,7 @@ export async function entriesView(root, ctx) {
       `${total} ${total > 1 ? "entrées" : "entrée"}` + (state.q ? ` pour « ${state.q} »` : "");
 
     $("#results").innerHTML = items.length
-      ? `<div class="entries-grid">${items.map(entryCard).join("")}</div>`
+      ? `<ul class="entries-list">${items.map(entryListItem).join("")}</ul>`
       : emptyState({
           title: "Aucun résultat",
           text: "Essayez d'autres mots-clés ou retirez certains filtres.",

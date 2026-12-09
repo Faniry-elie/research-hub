@@ -20,22 +20,22 @@ export async function topicsView(root, ctx) {
 
     ${
       topics.length
-        ? `<div class="entries-grid">${topics
+        ? `<ul class="topics-list">${topics
             .map(
               (t) => `
-          <article class="cds--tile topic-card">
-            <div>
-              <h2 class="topic-card__name">${esc(t.name)}</h2>
+          <li class="topic-row">
+            <div class="topic-row__info">
+              <h2 class="topic-row__name">${esc(t.name)}</h2>
               <span class="cds--tag cds--tag--blue">${t.entries_count} ${t.entries_count > 1 ? "entrées" : "entrée"}</span>
             </div>
-            <div class="topic-card__actions">
+            <div class="topic-row__actions">
               <a class="cds--btn cds--btn--ghost cds--btn--sm" href="#/entries?topic_id=${t.id}">Voir</a>
               <button class="cds--btn cds--btn--ghost cds--btn--sm" type="button" data-action="rename" data-id="${t.id}" data-name="${esc(t.name)}">Renommer</button>
               <button class="cds--btn cds--btn--danger--ghost cds--btn--sm" type="button" data-action="delete" data-id="${t.id}" data-name="${esc(t.name)}" data-count="${t.entries_count}">Supprimer</button>
             </div>
-          </article>`
+          </li>`
             )
-            .join("")}</div>`
+            .join("")}</ul>`
         : emptyState({
             title: "Aucun sujet",
             text: "Créez un sujet pour regrouper les réponses de plusieurs IA sur une même question.",

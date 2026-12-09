@@ -38,7 +38,7 @@ export async function entryDetailView(root, ctx) {
     }
 
     return `
-      <section class="cds--tile detail-section detail-section--${key}">
+      <section class="detail-section detail-section--${key}">
         <div class="detail-section__head">
           <h2 class="detail-section__title">${esc(title)}</h2>
           ${
@@ -58,7 +58,7 @@ export async function entryDetailView(root, ctx) {
 
     <header class="page-header">
       <div class="page-header__main">
-        <div class="entry-card__tags" style="margin-bottom:0.75rem">
+        <div class="entry-tags" style="margin-bottom:0.75rem">
           ${kindTag(entry.kind)}
           <span class="cds--tag cds--tag--gray">${esc(entry.source)}</span>
         </div>
@@ -83,7 +83,7 @@ export async function entryDetailView(root, ctx) {
         ${section("answer", labels.answer, entry.answer, true)}
       </div>
 
-      <aside class="cds--tile detail-meta" aria-label="Informations">
+      <aside class="detail-meta" aria-label="Informations">
         <dl class="meta-list">
           <div><dt>Source</dt><dd><a href="#/entries?source=${encodeURIComponent(entry.source)}">${esc(entry.source)}</a></dd></div>
           <div><dt>Sujet</dt><dd>${

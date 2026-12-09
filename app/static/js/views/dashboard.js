@@ -1,5 +1,5 @@
 import { api } from "../api.js";
-import { entryCard, emptyState } from "../components.js";
+import { entryListItem, emptyState } from "../components.js";
 import { esc, icon } from "../utils.js";
 
 export async function dashboardView(root, ctx) {
@@ -28,19 +28,19 @@ export async function dashboardView(root, ctx) {
       </div>
     </form>
 
-    <section class="stats-grid" aria-label="Statistiques">
-      <div class="cds--tile stat"><p class="stat__label">Entrées au total</p><p class="stat__value">${stats.total}</p></div>
-      <div class="cds--tile stat"><p class="stat__label">Chats IA</p><p class="stat__value">${stats.ai}</p></div>
-      <div class="cds--tile stat"><p class="stat__label">Recherches web</p><p class="stat__value">${stats.web}</p></div>
-      <div class="cds--tile stat"><p class="stat__label">Sujets</p><p class="stat__value">${stats.topics}</p></div>
-    </section>
+    <dl class="stats-list" aria-label="Statistiques">
+      <div class="stat"><dt class="stat__label">Entrées au total</dt><dd class="stat__value">${stats.total}</dd></div>
+      <div class="stat"><dt class="stat__label">Chats IA</dt><dd class="stat__value">${stats.ai}</dd></div>
+      <div class="stat"><dt class="stat__label">Recherches web</dt><dd class="stat__value">${stats.web}</dd></div>
+      <div class="stat"><dt class="stat__label">Sujets</dt><dd class="stat__value">${stats.topics}</dd></div>
+    </dl>
 
     <div class="dashboard-grid">
       <section aria-labelledby="recent-title">
         <h2 class="section-title" id="recent-title">Dernières entrées</h2>
         ${
           stats.recent.length
-            ? `<div class="entries-grid entries-grid--stack">${stats.recent.map(entryCard).join("")}</div>`
+            ? `<ul class="entries-list">${stats.recent.map(entryListItem).join("")}</ul>`
             : emptyState({
                 title: "Aucune entrée pour le moment",
                 text: "Ajoutez votre première recherche ou conversation avec une IA pour commencer.",
@@ -52,7 +52,7 @@ export async function dashboardView(root, ctx) {
 
       <section aria-labelledby="sources-title">
         <h2 class="section-title" id="sources-title">Répartition par source</h2>
-        <div class="cds--tile">
+        <div>
           ${
             stats.by_source.length
               ? `<ul class="source-list">${stats.by_source

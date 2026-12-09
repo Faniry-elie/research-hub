@@ -32,35 +32,39 @@ export function selectField(id, label, optionsHtml, extra = "") {
 export const option = (value, label, selected) =>
   `<option value="${esc(value)}" ${String(selected) === String(value) ? "selected" : ""}>${esc(label)}</option>`;
 
-export function entryCard(entry) {
+export function entryListItem(entry) {
   const labels = fieldLabels(entry.kind);
   const block = (label, text) =>
     text
-      ? `<p class="entry-card__block"><span class="entry-card__label">${esc(label)}</span><span class="entry-card__text">${esc(text)}</span></p>`
+      ? `<p class="entry-row__preview"><span class="entry-row__label">${esc(label)}</span><span class="entry-row__excerpt">${esc(text)}</span></p>`
       : "";
   const topic = entry.topic_name
     ? `<a href="#/entries?topic_id=${entry.topic_id}">${esc(entry.topic_name)}</a>`
     : "<span>Sans sujet</span>";
 
   return `
-    <article class="cds--tile entry-card">
-      <div class="entry-card__tags">
-        ${kindTag(entry.kind)}
-        <span class="cds--tag cds--tag--gray">${esc(entry.source)}</span>
+    <li class="entry-row">
+      <div class="entry-row__content">
+        <div class="entry-row__head">
+          <h3 class="entry-row__title"><a href="#/entries/${entry.id}">${esc(entry.title)}</a></h3>
+          <div class="entry-tags">
+            ${kindTag(entry.kind)}
+            <span class="cds--tag cds--tag--gray">${esc(entry.source)}</span>
+          </div>
+        </div>
+        ${block(labels.question, entry.question_preview)}
+        ${block(labels.answer, entry.answer_preview)}
       </div>
-      <h3 class="entry-card__title"><a href="#/entries/${entry.id}">${esc(entry.title)}</a></h3>
-      ${block(labels.question, entry.question_preview)}
-      ${block(labels.answer, entry.answer_preview)}
-      <footer class="entry-card__meta">
+      <footer class="entry-row__meta">
         ${topic}
         <time datetime="${esc(entry.created_at)}">${formatDate(entry.created_at)}</time>
       </footer>
-    </article>`;
+    </li>`;
 }
 
 export function emptyState({ title, text, actionHref, actionLabel }) {
   return `
-    <div class="cds--tile empty">
+    <div class="empty">
       <h2 class="empty__title">${esc(title)}</h2>
       <p class="empty__text">${esc(text)}</p>
       ${
