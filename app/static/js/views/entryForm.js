@@ -22,6 +22,9 @@ export async function entryFormView(root, ctx) {
     source: "", title: "", question: "", answer: "", url: "", tags: "",
     topic_id: ctx.params.topic_id || "",
   };
+  const recentTopics = [...topics].sort((a, b) =>
+    Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id
+  );
   const labels = fieldLabels(entry.kind);
 
   const radio = (value, text) => `
@@ -84,7 +87,7 @@ export async function entryFormView(root, ctx) {
           ${selectField(
             "f-topic", "Sujet",
             option("", "Aucun sujet", entry.topic_id) +
-              topics.map((t) => option(t.id, t.name, entry.topic_id)).join("") +
+              recentTopics.map((t) => option(t.id, t.name, entry.topic_id)).join("") +
               option("__new__", "+ Nouveau sujet…", "")
           )}
           <div id="new-topic" hidden style="margin-top:0.5rem">
