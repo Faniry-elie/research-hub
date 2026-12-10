@@ -2,6 +2,60 @@ import { api } from "../api.js";
 import { kindTag } from "../components.js";
 import { confirmModal, toast } from "../ui.js";
 import { esc, fieldLabels, formatDate, icon, renderMarkdownWithToc, safeUrl, splitTags } from "../utils.js";
+
+const buildTocTree = (items) => {
+  const roots = [];
+  const stack = [];
+
+  items.forEach((item) => {
+    const node = { ...item, children: [] };
+    while (stack.length && item.level <= stack[stack.length - 1].level) {
+      stack.pop();
+    }
+    if (stack.length) {
+      stack[stack.length - 1].children.push(node);
+    } else {
+      roots.push(node);
+    }
+    stack.push(node);
+  });
+
+  return roots;
+};
+
+const renderTocItems = (items) =>
+  `<ol class="markdown-toc__list">
+    ${items
+      .map((item) => {
+        const hasChildren = item.children.length > 0;
+        const childrenId = `toc-children-${item.id}`;
+        return `<li class="markdown-toc__item markdown-toc__item--level-${item.level}">
+          <div class="markdown-toc__row">
+            ${
+              hasChildren
+                ? `<button class="markdown-toc__toggle" type="button"
+                     data-toc-children-toggle
+                     aria-controls="${esc(childrenId)}"
+                     aria-expanded="true"
+                     aria-label="Masquer les sous-titres de ${esc(item.title)}">
+                     ${icon("chevron-down", 16)}
+                   </button>`
+                : `<span class="markdown-toc__toggle-spacer" aria-hidden="true"></span>`
+            }
+            <a href="#${esc(item.id)}" data-toc-target="${esc(item.id)}">${esc(item.title)}</a>
+          </div>
+          ${
+            hasChildren
+              ? `<div class="markdown-toc__children" id="${esc(childrenId)}" data-toc-children>
+                   ${renderTocItems(item.children)}
+                 </div>`
+              : ""
+          }
+        </li>`;
+      })
+      .join("")}
+  </ol>`;
+
 export async function entryDetailView(root, ctx) {
   const id = Number(ctx.args[0]);
   const entry = await api.entries.get(id);
@@ -19,16 +73,17 @@ export async function entryDetailView(root, ctx) {
       const rendered = renderMarkdownWithToc(text);
       const toc = rendered.toc.length
         ? `<nav class="markdown-toc" aria-label="Sommaire de la réponse">
-             <h3 class="markdown-toc__title">Sommaire</h3>
-             <ol class="markdown-toc__list">
-               ${rendered.toc
-                 .map(
-                   (item) => `<li class="markdown-toc__item markdown-toc__item--level-${item.level}">
-                     <a href="#${esc(item.id)}" data-toc-target="${esc(item.id)}">${esc(item.title)}</a>
-                   </li>`
-                 )
-                 .join("")}
-             </ol>
+             <div class="markdown-toc__header">
+               <h3 class="markdown-toc__title">Sommaire</h3>
+               <button class="markdown-toc__collapse" type="button"
+                 data-toc-collapse
+                 aria-controls="markdown-toc-list"
+                 aria-expanded="true"
+                 aria-label="Masquer le sommaire">
+                 ${icon("chevron-down", 16, "markdown-toc__collapse-icon")}
+               </button>
+             </div>
+             <div id="markdown-toc-list">${renderTocItems(buildTocTree(rendered.toc))}</div>
            </nav>`
         : "";
       content = `<div class="answer-content-layout">
@@ -132,7 +187,16 @@ export async function entryDetailView(root, ctx) {
     const tocContainer = document.createElement("div");
     tocContainer.className = "pdf-toc";
     const toc = root.querySelector(".detail-section--answer .markdown-toc");
-    if (toc) tocContainer.append(toc.cloneNode(true));
+    if (toc) {
+      const tocClone = toc.cloneNode(true);
+      tocClone.querySelectorAll("[hidden]").forEach((element) => {
+        element.hidden = false;
+      });
+      tocClone.querySelectorAll("[data-toc-children-toggle]").forEach((button) => {
+        button.setAttribute("aria-expanded", "true");
+      });
+      tocContainer.append(tocClone);
+    }
     printPage.append(tocContainer, markdown.cloneNode(true));
     document.body.append(printPage);
 
@@ -175,6 +239,36 @@ export async function entryDetailView(root, ctx) {
       if (!heading || !root.contains(heading)) return;
       heading.scrollIntoView({ behavior: "smooth", block: "start" });
       heading.focus({ preventScroll: true });
+    })
+  );
+
+  const tocLayout = root.querySelector(".answer-content-layout");
+  const tocCollapse = root.querySelector("[data-toc-collapse]");
+  if (tocLayout && tocCollapse) {
+    const tocTitle = tocLayout.querySelector(".markdown-toc__title");
+    const tocList = tocLayout.querySelector("#markdown-toc-list");
+    tocCollapse.addEventListener("click", () => {
+      const collapsed = !tocLayout.classList.contains("answer-content-layout--toc-collapsed");
+      tocLayout.classList.toggle("answer-content-layout--toc-collapsed", collapsed);
+      tocCollapse.setAttribute("aria-expanded", String(!collapsed));
+      tocCollapse.setAttribute("aria-label", collapsed ? "Afficher le sommaire" : "Masquer le sommaire");
+      tocTitle.hidden = collapsed;
+      tocList.hidden = collapsed;
+    });
+  }
+
+  root.querySelectorAll("[data-toc-children-toggle]").forEach((button) =>
+    button.addEventListener("click", () => {
+      const children = document.getElementById(button.getAttribute("aria-controls"));
+      if (!children) return;
+
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      children.hidden = expanded;
+      button.setAttribute("aria-expanded", String(!expanded));
+      button.setAttribute(
+        "aria-label",
+        `${expanded ? "Afficher" : "Masquer"} les sous-titres de ${button.closest(".markdown-toc__item").querySelector(":scope > .markdown-toc__row > a").textContent}`
+      );
     })
   );
 
