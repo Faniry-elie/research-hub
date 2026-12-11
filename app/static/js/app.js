@@ -1,26 +1,23 @@
 import { inlineError } from "./components.js";
-import { loadingHTML } from "./ui.js";
+import { loadingHTML, setPageLoading } from "./ui.js";
 import { dashboardView } from "./views/dashboard.js";
 import { entriesView } from "./views/entries.js";
-import { entryDetailView } from "./views/entryDetail.js";
-import { entryFormView } from "./views/entryForm.js";
+import { openEntryDetailModal } from "./views/entryDetail.js";
+import { openEntryFormModal } from "./views/entryForm.js";
 import { topicsView } from "./views/topics.js";
 
 const view = document.getElementById("view");
 const sidenav = document.getElementById("sidenav");
 const overlay = document.getElementById("overlay");
 const menuButton = document.getElementById("menu-toggle");
-const header = document.querySelector(".cds--header");
 const desktopNavigation = window.matchMedia("(min-width: 66rem)");
-const ENTRY_DETAIL_NAV_IDLE_DELAY = 2000;
-let entryDetailNavIdleTimer = null;
 
 const routes = [
   { pattern: /^\/$/, view: dashboardView, nav: "dashboard", title: "Tableau de bord" },
   { pattern: /^\/entries$/, view: entriesView, nav: "entries", title: "Entrées" },
-  { pattern: /^\/entries\/new$/, view: entryFormView, nav: "new", title: "Nouvelle entrée" },
-  { pattern: /^\/entries\/(\d+)$/, view: entryDetailView, nav: "entries", title: "Détail" },
-  { pattern: /^\/entries\/(\d+)\/edit$/, view: entryFormView, nav: "entries", title: "Modifier" },
+  { pattern: /^\/entries\/new$/, view: legacyEntryModal, nav: "entries", title: "Entrées" },
+  { pattern: /^\/entries\/(\d+)$/, view: legacyEntryModal, nav: "entries", title: "Entrées" },
+  { pattern: /^\/entries\/(\d+)\/edit$/, view: legacyEditEntryModal, nav: "entries", title: "Entrées" },
   { pattern: /^\/topics$/, view: topicsView, nav: "topics", title: "Sujets" },
 ];
 
@@ -66,39 +63,6 @@ desktopNavigation.addEventListener("change", () => {
   updateMenuButton();
 });
 
-/* ---------- Masquage du bandeau sur le détail d'une entrée ---------- */
-function clearEntryDetailNavIdleTimer() {
-  clearTimeout(entryDetailNavIdleTimer);
-  entryDetailNavIdleTimer = null;
-}
-
-function scheduleEntryDetailNavHide() {
-  clearEntryDetailNavIdleTimer();
-  if (
-    !document.body.classList.contains("entry-detail") ||
-    header.contains(document.activeElement)
-  ) {
-    return;
-  }
-
-  entryDetailNavIdleTimer = setTimeout(() => {
-    document.body.classList.add("entry-detail-nav-hidden");
-  }, ENTRY_DETAIL_NAV_IDLE_DELAY);
-}
-
-function revealEntryDetailNav() {
-  if (!document.body.classList.contains("entry-detail")) return;
-  document.body.classList.remove("entry-detail-nav-hidden");
-  scheduleEntryDetailNavHide();
-}
-
-document.addEventListener("pointermove", (event) => {
-  if (event.pointerType !== "touch") revealEntryDetailNav();
-});
-document.addEventListener("keydown", revealEntryDetailNav);
-document.addEventListener("focusin", revealEntryDetailNav);
-header.addEventListener("focusout", scheduleEntryDetailNavHide);
-
 /* ---------- Thème clair / sombre ---------- */
 function applyTheme(theme) {
   document.body.classList.remove("cds--g10", "cds--g100");
@@ -119,6 +83,25 @@ document.getElementById("theme-toggle").addEventListener("click", () =>
 let renderId = 0;
 let controller = null;
 
+async function legacyEntryModal(root, ctx, isEdit = false) {
+  await entriesView(root, ctx);
+  if (ctx.isStale()) return;
+  setPageLoading(false);
+  history.replaceState(null, "", "#/entries");
+  const id = ctx.args[0] ? Number(ctx.args[0]) : null;
+  if (id && isEdit) {
+    await openEntryFormModal({ id, onSaved: () => entriesView(root, ctx) });
+  } else if (id) {
+    await openEntryDetailModal(id, { onChanged: () => entriesView(root, ctx) });
+  } else {
+    await openEntryFormModal({ onSaved: () => entriesView(root, ctx) });
+  }
+}
+
+async function legacyEditEntryModal(root, ctx) {
+  await legacyEntryModal(root, ctx, true);
+}
+
 async function render() {
   const id = ++renderId;
   controller?.abort();
@@ -131,11 +114,6 @@ async function render() {
     .map((route) => ({ route, match: path.match(route.pattern) }))
     .find((item) => item.match);
 
-  clearEntryDetailNavIdleTimer();
-  const isEntryDetail = Boolean(found && found.route.view === entryDetailView);
-  document.body.classList.toggle("entry-detail", isEntryDetail);
-  document.body.classList.remove("entry-detail-nav-hidden");
-
   setMenu(false);
   document.querySelectorAll("[data-nav]").forEach((link) => {
     if (found && link.dataset.nav === found.route.nav) link.setAttribute("aria-current", "page");
@@ -143,11 +121,13 @@ async function render() {
   });
 
   view.innerHTML = loadingHTML();
+  setPageLoading(true);
   window.scrollTo(0, 0);
 
   if (!found) {
     document.title = "Page introuvable · Research Hub";
     view.innerHTML = inlineError("Cette page n'existe pas.");
+    setPageLoading(false);
     return;
   }
 
@@ -161,9 +141,10 @@ async function render() {
 
   try {
     await found.route.view(view, ctx);
-    if (!ctx.isStale() && isEntryDetail) scheduleEntryDetailNavHide();
   } catch (err) {
     if (!ctx.isStale()) view.innerHTML = inlineError(err.message);
+  } finally {
+    if (!ctx.isStale()) setPageLoading(false);
   }
 }
 

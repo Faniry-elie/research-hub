@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/pdf.css') }}">
 </head>
 <body class="cds--g10">
+  <div id="app-progress" class="app-progress" aria-hidden="true"><span></span></div>
 
   <header class="cds--header" role="banner" aria-label="Research Hub">
     <button class="cds--header__action app-menu-btn" id="menu-toggle" type="button"
@@ -39,7 +40,6 @@
     <ul class="app-sidenav__list">
       <li><a class="app-sidenav__link" href="#/" data-nav="dashboard">Tableau de bord</a></li>
       <li><a class="app-sidenav__link" href="#/entries" data-nav="entries">Toutes les entrées</a></li>
-      <li><a class="app-sidenav__link" href="#/entries/new" data-nav="new">Nouvelle entrée</a></li>
       <li><a class="app-sidenav__link" href="#/topics" data-nav="topics">Sujets</a></li>
     </ul>
   </nav>

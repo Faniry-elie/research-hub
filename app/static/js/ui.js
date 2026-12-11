@@ -12,6 +12,27 @@ export function loadingHTML() {
     </div>`;
 }
 
+export function setPageLoading(isLoading) {
+  const bar = document.getElementById("app-progress");
+  if (!bar) return;
+  bar.classList.toggle("is-active", isLoading);
+  bar.setAttribute("aria-hidden", String(!isLoading));
+}
+
+export function setButtonLoading(button, isLoading, label = "Chargement…") {
+  if (!button) return;
+  if (isLoading) {
+    button.dataset.originalLabel = button.innerHTML;
+    button.disabled = true;
+    button.classList.add("is-loading");
+    button.innerHTML = `<span class="button-spinner" aria-hidden="true"></span><span>${esc(label)}</span>`;
+  } else {
+    button.disabled = false;
+    button.classList.remove("is-loading");
+    if (button.dataset.originalLabel) button.innerHTML = button.dataset.originalLabel;
+  }
+}
+
 export function toast(message, kind = "success", title = null) {
   const root = document.getElementById("toasts");
   const el = document.createElement("div");
@@ -38,7 +59,7 @@ export function toast(message, kind = "success", title = null) {
  */
 export function openModal({
   title, body, confirmLabel = "Confirmer", cancelLabel = "Annuler",
-  danger = false, onConfirm = () => true,
+  danger = false, hideFooter = false, size = "sm", onOpen = () => {}, onConfirm = () => true,
 }) {
   return new Promise((resolve) => {
     const root = document.getElementById("modal-root");
@@ -46,7 +67,7 @@ export function openModal({
 
     root.innerHTML = `
       <div class="cds--modal is-visible" role="presentation">
-        <div class="cds--modal-container cds--modal-container--sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="cds--modal-container cds--modal-container--${esc(size)}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
           <div class="cds--modal-header">
             <h2 class="cds--modal-header__heading" id="modal-title">${esc(title)}</h2>
             <button class="cds--modal-close" type="button" aria-label="Fermer" data-cancel>
@@ -54,7 +75,7 @@ export function openModal({
             </button>
           </div>
           <div class="cds--modal-content">${body}</div>
-          <div class="cds--modal-footer">
+          <div class="cds--modal-footer" ${hideFooter ? "hidden" : ""}>
             <button class="cds--btn cds--btn--secondary" type="button" data-cancel>${esc(cancelLabel)}</button>
             <button class="cds--btn ${danger ? "cds--btn--danger" : "cds--btn--primary"}" type="button" data-confirm>${esc(confirmLabel)}</button>
           </div>
@@ -69,9 +90,16 @@ export function openModal({
       previouslyFocused?.focus?.();
       resolve(value);
     };
-    const confirm = () => {
-      const value = onConfirm(modal);
-      if (value !== undefined) finish(value);
+    const confirm = async () => {
+      const confirmButton = modal.querySelector("[data-confirm]");
+      if (confirmButton.disabled) return;
+      setButtonLoading(confirmButton, true);
+      try {
+        const value = await onConfirm(modal);
+        if (value !== undefined) finish(value);
+      } finally {
+        if (modal.isConnected) setButtonLoading(confirmButton, false);
+      }
     };
     const onKey = (event) => {
       if (event.key === "Escape") finish(null);
@@ -86,6 +114,7 @@ export function openModal({
     });
     modal.querySelector("[data-confirm]").addEventListener("click", confirm);
     document.addEventListener("keydown", onKey);
+    onOpen(modal);
     (modal.querySelector("input") || modal.querySelector("[data-confirm]")).focus();
   });
 }

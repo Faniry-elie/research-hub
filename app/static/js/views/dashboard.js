@@ -1,6 +1,8 @@
 import { api } from "../api.js";
 import { entryListItem, emptyState } from "../components.js";
 import { esc, icon } from "../utils.js";
+import { openEntryDetailModal } from "./entryDetail.js";
+import { openEntryFormModal } from "./entryForm.js";
 
 export async function dashboardView(root, ctx) {
   const stats = await api.stats();
@@ -14,9 +16,9 @@ export async function dashboardView(root, ctx) {
         <h1 class="page-title">Tableau de bord</h1>
         <p class="page-subtitle">Retrouvez où vous avez posé une question et ce qu'on vous a répondu.</p>
       </div>
-      <a class="cds--btn cds--btn--primary" href="#/entries/new">
+      <button class="cds--btn cds--btn--primary" id="btn-new-entry" type="button">
         <span>Nouvelle entrée</span>${icon("add", 16, "cds--btn__icon")}
-      </a>
+      </button>
     </header>
 
     <form class="hero-search" id="hero-search" role="search">
@@ -44,7 +46,7 @@ export async function dashboardView(root, ctx) {
             : emptyState({
                 title: "Aucune entrée pour le moment",
                 text: "Ajoutez votre première recherche ou conversation avec une IA pour commencer.",
-                actionHref: "#/entries/new",
+                actionId: "btn-empty-new-entry",
                 actionLabel: "Créer une entrée",
               })
         }
@@ -75,4 +77,13 @@ export async function dashboardView(root, ctx) {
     const q = root.querySelector("#hero-q").value.trim();
     location.hash = q ? `#/entries?q=${encodeURIComponent(q)}` : "#/entries";
   });
+
+  const refresh = () => dashboardView(root, ctx);
+  const openCreateModal = () => openEntryFormModal({ onSaved: refresh });
+  root.querySelector("#btn-new-entry").addEventListener("click", openCreateModal);
+  root.onclick = (event) => {
+    if (event.target.closest("#btn-empty-new-entry")) openCreateModal();
+    const entryButton = event.target.closest("[data-entry-id]");
+    if (entryButton) openEntryDetailModal(Number(entryButton.dataset.entryId), { onChanged: refresh });
+  };
 }

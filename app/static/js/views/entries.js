@@ -1,6 +1,8 @@
 import { api, toQuery } from "../api.js";
 import { emptyState, entryListItem, inlineError, option, selectField } from "../components.js";
 import { debounce, esc, icon } from "../utils.js";
+import { openEntryDetailModal } from "./entryDetail.js";
+import { openEntryFormModal } from "./entryForm.js";
 
 export async function entriesView(root, ctx) {
   const [topics, sources] = await Promise.all([api.topics.list(), api.sources()]);
@@ -20,9 +22,9 @@ export async function entriesView(root, ctx) {
         <h1 class="page-title">Toutes les entrées</h1>
         <p class="page-subtitle">Filtrez par mot-clé, type, source ou sujet.</p>
       </div>
-      <a class="cds--btn cds--btn--primary" href="#/entries/new">
+      <button class="cds--btn cds--btn--primary" id="btn-new-entry" type="button">
         <span>Nouvelle entrée</span>${icon("add", 16, "cds--btn__icon")}
-      </a>
+      </button>
     </header>
 
     <form class="toolbar" id="filters" role="search">
@@ -69,7 +71,7 @@ export async function entriesView(root, ctx) {
       : emptyState({
           title: "Aucun résultat",
           text: "Essayez d'autres mots-clés ou retirez certains filtres.",
-          actionHref: "#/entries/new",
+          actionId: "btn-empty-new-entry",
           actionLabel: "Créer une entrée",
         });
 
@@ -85,6 +87,7 @@ export async function entriesView(root, ctx) {
     const id = ++requestId;
     syncUrl();
     $("#results").setAttribute("aria-busy", "true");
+    $("#results").classList.add("is-loading");
     try {
       const data = await api.entries.list(state);
       if (id !== requestId || ctx.isStale()) return;
@@ -92,7 +95,10 @@ export async function entriesView(root, ctx) {
     } catch (err) {
       if (id === requestId && !ctx.isStale()) $("#results").innerHTML = inlineError(err.message);
     } finally {
-      if (id === requestId) $("#results").setAttribute("aria-busy", "false");
+      if (id === requestId) {
+        $("#results").setAttribute("aria-busy", "false");
+        $("#results").classList.remove("is-loading");
+      }
     }
   }
 
@@ -131,6 +137,16 @@ export async function entriesView(root, ctx) {
     load();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
+
+  const openCreateModal = () =>
+    openEntryFormModal({ onSaved: () => load() });
+  root.querySelector("#btn-new-entry").addEventListener("click", openCreateModal);
+  root.onclick = (event) => {
+    const createButton = event.target.closest("#btn-empty-new-entry");
+    if (createButton) openCreateModal();
+    const entryButton = event.target.closest("[data-entry-id]");
+    if (entryButton) openEntryDetailModal(Number(entryButton.dataset.entryId), { onChanged: load });
+  };
 
   load();
 }

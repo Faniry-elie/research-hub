@@ -46,7 +46,7 @@ export function entryListItem(entry) {
     <li class="entry-row">
       <div class="entry-row__content">
         <div class="entry-row__head">
-          <h3 class="entry-row__title"><a href="#/entries/${entry.id}">${esc(entry.title)}</a></h3>
+          <h3 class="entry-row__title"><button type="button" data-entry-id="${entry.id}">${esc(entry.title)}</button></h3>
           <div class="entry-tags">
             ${kindTag(entry.kind)}
             <span class="cds--tag cds--tag--gray">${esc(entry.source)}</span>
@@ -62,14 +62,16 @@ export function entryListItem(entry) {
     </li>`;
 }
 
-export function emptyState({ title, text, actionHref, actionLabel }) {
+export function emptyState({ title, text, actionHref, actionLabel, actionId }) {
   return `
     <div class="empty">
       <h2 class="empty__title">${esc(title)}</h2>
       <p class="empty__text">${esc(text)}</p>
       ${
-        actionHref
-          ? `<a class="cds--btn cds--btn--primary" href="${actionHref}"><span>${esc(actionLabel)}</span>${icon("add", 16, "cds--btn__icon")}</a>`
+        actionHref || actionId
+          ? actionId
+            ? `<button id="${esc(actionId)}" class="cds--btn cds--btn--primary" type="button"><span>${esc(actionLabel)}</span>${icon("add", 16, "cds--btn__icon")}</button>`
+            : `<a class="cds--btn cds--btn--primary" href="${actionHref}"><span>${esc(actionLabel)}</span>${icon("add", 16, "cds--btn__icon")}</a>`
           : ""
       }
     </div>`;

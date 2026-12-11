@@ -68,6 +68,22 @@ body {
   cursor: var(--app-cursor) !important;
 }
 
+.app-progress {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10000;
+  height: 3px; overflow: hidden; opacity: 0; pointer-events: none;
+}
+.app-progress span {
+  display: block; width: 35%; height: 100%;
+  background: var(--cds-interactive-01);
+  transform: translateX(-100%);
+}
+.app-progress.is-active { opacity: 1; }
+.app-progress.is-active span { animation: app-progress 1s ease-in-out infinite; }
+@keyframes app-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(385%); }
+}
+
 a { color: var(--cds-link-primary); }
 a:hover { color: var(--cds-link-primary-hover); }
 
@@ -297,6 +313,13 @@ body.cds--g10 .app-sidenav__link[aria-current="page"] {
 /* ---------- Boutons ---------- */
 .cds--btn { text-decoration: none; }
 .cds--btn__icon { flex-shrink: 0; }
+.cds--btn.is-loading { align-items: center; gap: 0.5rem; }
+.button-spinner {
+  width: 1rem; height: 1rem; flex: 0 0 auto;
+  border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; animation: button-spin 650ms linear infinite;
+}
+@keyframes button-spin { to { transform: rotate(360deg); } }
 @media (max-width: 41.98rem) {
   .page-actions .cds--btn, .page-header > .cds--btn { width: 100%; max-inline-size: none; }
 }
@@ -377,8 +400,12 @@ body.cds--g10 .app-sidenav__link[aria-current="page"] {
   text-overflow: ellipsis; white-space: nowrap;
 }
 .entry-row__title a { color: var(--cds-text-primary); text-decoration: none; }
-.entry-row__title a::after { content: ""; position: absolute; inset: 0; }
-.entry-row__title a:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+.entry-row__title button {
+  width: 100%; padding: 0; border: 0; background: transparent;
+  color: var(--cds-text-primary); font: inherit; text-align: left;
+}
+.entry-row__title button::after { content: ""; position: absolute; inset: 0; }
+.entry-row__title button:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
 .entry-row__preview {
   display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline;
   gap: 0.5rem; margin: 0.25rem 0 0; min-width: 0;
@@ -429,6 +456,14 @@ body.cds--g10 .app-sidenav__link[aria-current="page"] {
   .toolbar__field--search { grid-column: auto; }
 }
 .results-meta { margin-bottom: 1rem; color: var(--cds-text-secondary); font-size: 0.875rem; }
+.results-loading-line {
+  height: 2px; background: var(--cds-interactive-01);
+}
+#results.is-loading::before {
+  content: ""; display: block; height: 2px; width: 35%;
+  background: var(--cds-interactive-01);
+  animation: app-progress 1s ease-in-out infinite;
+}
 
 .pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 2rem; }
 
@@ -630,6 +665,28 @@ body.cds--g100 .markdown-toc a:focus-visible { outline: 2px solid #78a9e8; outli
 }
 .app-toasts .cds--toast-notification { pointer-events: auto; width: min(22rem, 100%); inline-size: min(22rem, 100%); }
 #modal-root .cds--modal-content { padding-inline-end: 1rem; margin-bottom: 2rem; }
+#modal-root .cds--modal-container--lg {
+  max-width: 64rem; width: calc(100% - 2rem);
+}
+#modal-root .cds--modal-container--lg .cds--modal-content {
+  max-height: calc(100vh - 12rem); overflow-y: auto;
+}
+.modal-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.modal-detail-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.modal-detail-title { margin: 0.75rem 0 0; overflow-wrap: anywhere; }
+.modal-detail-layout { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+.inline-delete-confirm {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  margin: 1rem 0; padding: 1rem;
+  background: var(--cds-notification-background-error);
+  border-left: 3px solid var(--cds-support-error);
+}
+.inline-delete-confirm[hidden] { display: none; }
+.inline-delete-confirm p { margin: 0; }
+.inline-delete-confirm > div { display: flex; gap: 0.5rem; }
+@media (min-width: 42rem) {
+  .modal-detail-layout { grid-template-columns: minmax(0, 1fr) 18rem; }
+}
 
 /* ---------- Rendu Markdown ---------- */
 .markdown { font-size: 0.875rem; line-height: 1.5; overflow-wrap: anywhere; }
