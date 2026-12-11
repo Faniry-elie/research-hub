@@ -1,7 +1,7 @@
 import { api } from "../api.js";
 import { kindTag } from "../components.js";
 import { openModal, toast } from "../ui.js";
-import { esc, fieldLabels, formatDate, icon, renderMarkdownWithToc, safeUrl, splitTags } from "../utils.js";
+import { copyText, esc, fieldLabels, formatDate, icon, renderMarkdownWithToc, safeUrl, splitTags } from "../utils.js";
 import { openEntryFormModal } from "./entryForm.js";
 
 const buildTocTree = (items) => {
@@ -78,6 +78,7 @@ export async function openEntryDetailModal(id, { onChanged } = {}) {
     title: "Détail de l'entrée",
     confirmLabel: "Modifier",
     size: "lg",
+    expandable: true,
     body: `
       <div class="modal-detail-head">
         <div>
@@ -118,7 +119,7 @@ export async function openEntryDetailModal(id, { onChanged } = {}) {
       modal.querySelectorAll("[data-copy]").forEach((button) =>
         button.addEventListener("click", async () => {
           try {
-            await navigator.clipboard.writeText(entry[button.dataset.copy] || "");
+            await copyText(entry[button.dataset.copy] || "");
             toast("Copié dans le presse-papiers.");
           } catch {
             toast("Impossible de copier automatiquement.", "error");
@@ -181,11 +182,14 @@ export async function openEntryDetailModal(id, { onChanged } = {}) {
       });
 
       modal.querySelector("#btn-export-pdf").addEventListener("click", () => {
-        const markdown = modal.querySelector(".detail-section--answer .markdown");
-        if (!markdown) return;
+        const answerLayout = modal.querySelector(".detail-section--answer .answer-content-layout");
+        if (!answerLayout) return;
         const printPage = document.createElement("main");
         printPage.className = "pdf-page";
-        printPage.append(markdown.cloneNode(true));
+        const heading = document.createElement("h1");
+        heading.className = "pdf-page__title";
+        heading.textContent = entry.title;
+        printPage.append(heading, answerLayout.cloneNode(true));
         document.body.append(printPage);
         const previousTitle = document.title;
         document.body.classList.add("pdf-export");

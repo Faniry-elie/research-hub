@@ -1,8 +1,8 @@
 .pdf-export {
   margin: 0;
   min-height: 100vh;
-  background: var(--cds-background, #fff);
-  color: var(--cds-text-primary, #161616);
+  background: #fff;
+  color: #161616;
   font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   font-size: 10pt;
   line-height: 1.5;
@@ -18,60 +18,73 @@
   padding: 2rem;
 }
 
+.pdf-page__title {
+  margin: 0 0 1.5rem;
+  color: #161616;
+  font-size: 22pt;
+  line-height: 1.25;
+  break-after: avoid;
+}
+
 .pdf-export .pdf-toc:empty {
   display: none;
 }
 
-.pdf-export .markdown-toc {
+body.pdf-export .markdown-toc {
   position: static;
   max-height: none;
   margin: 0 0 2rem;
   padding: 1rem 1.25rem;
   overflow: visible;
-  background: var(--cds-layer-01, #f4f4f4);
-  border-left: 4px solid var(--cds-border-interactive, #0f62fe);
+  background: #f4f4f4;
+  border-left: 4px solid #0f62fe;
   break-inside: avoid;
 }
 
-.pdf-export .markdown-toc__title {
+body.pdf-export .markdown-toc__title {
   margin-bottom: 0.75rem;
-  color: var(--cds-text-primary, #161616);
+  color: #161616;
   font-size: 12pt;
   font-weight: 600;
 }
 
-.pdf-export .markdown-toc__list {
+body.pdf-export .markdown-toc__list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.pdf-export .markdown-toc__collapse,
-.pdf-export .markdown-toc__toggle {
+body.pdf-export .markdown-toc__collapse,
+body.pdf-export .markdown-toc__toggle {
   display: none;
 }
 
-.pdf-export .markdown-toc__children {
+body.pdf-export .markdown-toc__children {
   margin: 0;
   padding: 0;
-  border-left: 1px solid var(--cds-border-subtle-01, #c6c6c6);
+  border-left: 1px solid #c6c6c6;
 }
 
-.pdf-export .markdown-toc__item {
+body.pdf-export .markdown-toc__item {
   margin-top: 0.375rem;
 }
 
-.pdf-export .markdown-toc a {
-  color: var(--cds-link-primary, #0f62fe);
+body.pdf-export .markdown-toc a {
+  color: #0f62fe;
   text-decoration: none;
 }
 
-.pdf-export .answer-content-layout {
-  display: block;
+body.pdf-export .answer-content-layout {
+  display: flex;
+  flex-direction: column;
+}
+
+body.pdf-export .answer-content-layout .markdown-toc {
+  order: -1;
 }
 
 .pdf-export .markdown {
-  color: var(--cds-text-primary, #161616);
+  color: #161616;
   font-size: 10pt;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -83,15 +96,15 @@
 .pdf-export .markdown h4,
 .pdf-export .markdown h5,
 .pdf-export .markdown h6 {
-  color: var(--cds-text-primary, #161616);
+  color: #161616;
   break-after: avoid;
 }
 
 .pdf-export .markdown pre {
   max-width: 100%;
   overflow: visible;
-  background: var(--cds-layer-02, #f4f4f4);
-  border: 1px solid var(--cds-border-subtle-01, #c6c6c6);
+  background: #f4f4f4;
+  border: 1px solid #c6c6c6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -102,8 +115,8 @@
 }
 
 .pdf-export .markdown code {
-  color: var(--cds-text-primary, #161616);
-  background: var(--cds-layer-accent-01, #e8e8e8);
+  color: #161616;
+  background: #e8e8e8;
 }
 
 .pdf-export .markdown pre code {
@@ -111,7 +124,7 @@
 }
 
 .pdf-export .markdown a {
-  color: var(--cds-link-primary, #0f62fe);
+  color: #0f62fe;
 }
 
 .pdf-export .markdown table {
@@ -122,7 +135,7 @@
 }
 
 .pdf-export .markdown th {
-  background: var(--cds-layer-accent-01, #e8e8e8);
+  background: #e8e8e8;
 }
 
 @page {
@@ -131,6 +144,18 @@
 }
 
 @media print {
+  html,
+  body.pdf-export {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.pdf-export {
+    background: #fff !important;
+    color: #161616 !important;
+  }
+
   body.pdf-export > :not(.pdf-page) {
     display: none !important;
   }

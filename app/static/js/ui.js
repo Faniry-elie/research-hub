@@ -59,7 +59,8 @@ export function toast(message, kind = "success", title = null) {
  */
 export function openModal({
   title, body, confirmLabel = "Confirmer", cancelLabel = "Annuler",
-  danger = false, hideFooter = false, size = "sm", onOpen = () => {}, onConfirm = () => true,
+  danger = false, hideFooter = false, size = "sm", expandable = false,
+  onOpen = () => {}, onConfirm = () => true,
 }) {
   return new Promise((resolve) => {
     const root = document.getElementById("modal-root");
@@ -70,10 +71,14 @@ export function openModal({
         <div class="cds--modal-container cds--modal-container--${esc(size)}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
           <div class="cds--modal-header">
             <h2 class="cds--modal-header__heading" id="modal-title">${esc(title)}</h2>
-            <button class="cds--modal-close" type="button" aria-label="Fermer" data-cancel>
+            <button class="cds--modal-close-button cds--modal-close" type="button" aria-label="Fermer" data-cancel>
               ${icon("close", 20, "cds--modal-close__icon")}
             </button>
           </div>
+          ${expandable ? `
+            <button class="cds--modal-close-button cds--modal-expand" type="button" aria-label="Agrandir la fenêtre" aria-pressed="false" data-expand>
+              ${icon("maximize", 20, "cds--modal-expand__icon")}
+            </button>` : ""}
           <div class="cds--modal-content">${body}</div>
           <div class="cds--modal-footer" ${hideFooter ? "hidden" : ""}>
             <button class="cds--btn cds--btn--secondary" type="button" data-cancel>${esc(cancelLabel)}</button>
@@ -112,6 +117,18 @@ export function openModal({
     modal.addEventListener("click", (event) => {
       if (event.target === modal || event.target.closest("[data-cancel]")) finish(null);
     });
+    const expandButton = modal.querySelector("[data-expand]");
+    if (expandButton) {
+      expandButton.addEventListener("click", () => {
+        const container = modal.querySelector(".cds--modal-container");
+        const expanded = !container.classList.contains("is-expanded");
+        container.classList.toggle("is-expanded", expanded);
+        modal.classList.toggle("is-expanded", expanded);
+        expandButton.setAttribute("aria-pressed", String(expanded));
+        expandButton.setAttribute("aria-label", expanded ? "Réduire la fenêtre" : "Agrandir la fenêtre");
+        expandButton.innerHTML = icon(expanded ? "minimize" : "maximize", 20, "cds--modal-expand__icon");
+      });
+    }
     modal.querySelector("[data-confirm]").addEventListener("click", confirm);
     document.addEventListener("keydown", onKey);
     onOpen(modal);

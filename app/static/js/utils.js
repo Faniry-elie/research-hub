@@ -31,6 +31,28 @@ export function debounce(fn, delay = 300) {
   };
 }
 
+export async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch {
+      // Utiliser le repli pour les navigateurs qui refusent l'accès au presse-papiers.
+    }
+  }
+
+  const input = document.createElement("textarea");
+  input.value = text;
+  input.setAttribute("readonly", "");
+  input.style.position = "fixed";
+  input.style.opacity = "0";
+  document.body.append(input);
+  input.select();
+  const copied = document.execCommand("copy");
+  input.remove();
+  if (!copied) throw new Error("Copie impossible.");
+}
+
 /* Icônes Carbon (viewBox 32). */
 const ICONS = {
   add: ["M17 15L17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"],
@@ -54,6 +76,8 @@ const ICONS = {
   search: ["M29 27.586l-7.552-7.552a11.018 11.018 0 10-1.414 1.414L27.586 29zM4 13a9 9 0 119 9A9.01 9.01 0 014 13z"],
   "arrow-left": ["M14 26L15.41 24.59 7.83 17 28 17 28 15 7.83 15 15.41 7.41 14 6 4 16 14 26z"],
   "chevron-down": ["M16 22L6 12 7.4 10.6 16 19.2 24.6 10.6 26 12z"],
+  maximize: ["M28 4H4a2 2 0 00-2 2v20a2 2 0 002 2h24a2 2 0 002-2V6a2 2 0 00-2-2zm0 22H4V6h24z"],
+  minimize: ["M2 14h28v4H2z"],
 };
 
 export function icon(name, size = 16, cls = "") {
