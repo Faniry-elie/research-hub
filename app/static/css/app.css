@@ -522,6 +522,17 @@ body.cds--g10 .app-sidenav__link[aria-current="page"] {
 .form-grid .cds--select { width: 100%; }
 .form-grid .cds--text-area { min-height: 9rem; resize: vertical; }
 .form-grid .cds--radio-button-group { flex-wrap: wrap; }
+.source-add-button { margin-top: 0.5rem; }
+.source-add-form {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  background: var(--cds-layer-02);
+  border-left: 3px solid var(--cds-border-interactive);
+}
+.source-add-form[hidden] { display: none; }
+.source-add-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
 
 .field-error { margin-top: 0.25rem; font-size: 0.75rem; color: var(--cds-text-error); }
 .field-hint { margin-top: 0.25rem; font-size: 0.75rem; color: var(--cds-text-helper); }

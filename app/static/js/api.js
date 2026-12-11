@@ -23,7 +23,10 @@ export function toQuery(params = {}) {
 
 export const api = {
   stats: () => request("/stats"),
-  sources: () => request("/sources"),
+  sources: {
+    list: (params) => request(`/sources${toQuery(params)}`),
+    create: (name, kind) => request("/sources", { method: "POST", body: { name, kind } }),
+  },
   topics: {
     list: (params) => request(`/topics${toQuery(params)}`),
     create: (name) => request("/topics", { method: "POST", body: { name } }),

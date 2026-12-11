@@ -124,8 +124,34 @@ def stats():
 
 @api.get("/sources")
 def sources():
-    rows = query("SELECT DISTINCT source FROM entries ORDER BY source")
-    return jsonify([r["source"] for r in rows])
+    kind = request.args.get("kind", "")
+    where = " WHERE kind = %s" if kind in ("web", "ai") else ""
+    params = (kind,) if kind in ("web", "ai") else ()
+    rows = query(
+        "SELECT name FROM sources" + where + " "
+        "UNION SELECT DISTINCT source AS name FROM entries"
+        + (" WHERE kind = %s" if kind in ("web", "ai") else "")
+        + " ORDER BY name",
+        params + params,
+    )
+    return jsonify([r["name"] for r in rows])
+
+
+@api.post("/sources")
+def create_source():
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    kind = data.get("kind") if data.get("kind") in ("web", "ai") else "ai"
+    if not name:
+        return error("Le nom de la source est obligatoire.")
+    try:
+        source_id = execute(
+            "INSERT INTO sources (kind, name) VALUES (%s, %s)",
+            (kind, name[:80]),
+        )
+    except IntegrityError:
+        return error("Cette source existe déjà.", 409)
+    return jsonify({"id": source_id, "kind": kind, "name": name[:80]}), 201
 
 
 # ---------- Sujets ----------

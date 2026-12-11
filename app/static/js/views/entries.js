@@ -5,7 +5,7 @@ import { openEntryDetailModal } from "./entryDetail.js";
 import { openEntryFormModal } from "./entryForm.js";
 
 export async function entriesView(root, ctx) {
-  const [topics, sources] = await Promise.all([api.topics.list(), api.sources()]);
+  const [topics, sources] = await Promise.all([api.topics.list(), api.sources.list()]);
   if (ctx.isStale()) return;
 
   const state = {
