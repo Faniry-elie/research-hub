@@ -118,6 +118,12 @@ export async function openEntryDetailModal(id, { onChanged } = {}) {
       <div class="reading-progress" role="progressbar" aria-label="Progression de lecture de la réponse"
            aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <span class="reading-progress__fill"></span>
+      </div>
+      <div class="toc-floating-controls">
+        <button class="toc-floating-toggle" type="button" data-toc-floating-toggle
+                aria-controls="markdown-toc-list" aria-expanded="true" aria-label="Masquer le sommaire">
+          ${icon("chevron-down", 18)}
+        </button>
       </div>`,
     onOpen: (modal) => {
       const content = modal.querySelector(".cds--modal-content");
@@ -173,17 +179,24 @@ export async function openEntryDetailModal(id, { onChanged } = {}) {
 
       const tocLayout = modal.querySelector(".answer-content-layout");
       const tocCollapse = modal.querySelector("[data-toc-collapse]");
+      const tocFloatingToggle = modal.querySelector("[data-toc-floating-toggle]");
+      tocFloatingToggle.hidden = !tocLayout || !tocCollapse;
       if (tocLayout && tocCollapse) {
         const tocTitle = tocLayout.querySelector(".markdown-toc__title");
         const tocList = tocLayout.querySelector("#markdown-toc-list");
-        tocCollapse.addEventListener("click", () => {
+        const toggleToc = () => {
           const collapsed = !tocLayout.classList.contains("answer-content-layout--toc-collapsed");
           tocLayout.classList.toggle("answer-content-layout--toc-collapsed", collapsed);
           tocCollapse.setAttribute("aria-expanded", String(!collapsed));
           tocCollapse.setAttribute("aria-label", collapsed ? "Afficher le sommaire" : "Masquer le sommaire");
+          tocFloatingToggle.setAttribute("aria-expanded", String(!collapsed));
+          tocFloatingToggle.setAttribute("aria-label", collapsed ? "Afficher le sommaire" : "Masquer le sommaire");
+          tocFloatingToggle.classList.toggle("is-collapsed", collapsed);
           tocTitle.hidden = collapsed;
           tocList.hidden = collapsed;
-        });
+        };
+        tocCollapse.addEventListener("click", toggleToc);
+        tocFloatingToggle.addEventListener("click", toggleToc);
       }
 
       modal.querySelectorAll("[data-toc-children-toggle]").forEach((button) =>
