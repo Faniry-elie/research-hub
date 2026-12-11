@@ -131,13 +131,26 @@ def sources():
 # ---------- Sujets ----------
 @api.get("/topics")
 def list_topics():
+    sort = request.args.get("sort", "name_asc")
+    order_by = {
+        "name_asc": "t.name ASC",
+        "name_desc": "t.name DESC",
+        "modified_desc": "last_modified_at DESC, t.name ASC",
+        "modified_asc": "last_modified_at ASC, t.name ASC",
+    }.get(sort, "t.name ASC")
+
     rows = query(
         """
-        SELECT t.id, t.name, t.created_at, COUNT(e.id) AS entries_count
+        SELECT
+            t.id,
+            t.name,
+            t.created_at,
+            COALESCE(MAX(e.updated_at), t.created_at) AS last_modified_at,
+            COUNT(e.id) AS entries_count
         FROM topics t LEFT JOIN entries e ON e.topic_id = t.id
         GROUP BY t.id, t.name, t.created_at
-        ORDER BY t.name
-        """
+        ORDER BY """
+        + order_by
     )
     return jsonify([clean(r) for r in rows])
 

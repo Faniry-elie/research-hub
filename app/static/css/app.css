@@ -418,9 +418,11 @@ body.cds--g10 .app-sidenav__link[aria-current="page"] {
 .toolbar { display: grid; gap: 1rem; margin-bottom: 1.5rem; grid-template-columns: minmax(0, 1fr); }
 .toolbar .cds--select, .toolbar .cds--form-item { width: 100%; }
 .toolbar__field { min-width: 0; }
+.toolbar--topics { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 42rem) {
   .toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .toolbar__field--search { grid-column: 1 / -1; }
+  .toolbar--topics { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (min-width: 66rem) {
   .toolbar { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }

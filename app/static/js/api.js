@@ -25,7 +25,7 @@ export const api = {
   stats: () => request("/stats"),
   sources: () => request("/sources"),
   topics: {
-    list: () => request("/topics"),
+    list: (params) => request(`/topics${toQuery(params)}`),
     create: (name) => request("/topics", { method: "POST", body: { name } }),
     update: (id, name) => request(`/topics/${id}`, { method: "PUT", body: { name } }),
     remove: (id) => request(`/topics/${id}`, { method: "DELETE" }),

@@ -1,22 +1,35 @@
 import { api } from "../api.js";
-import { emptyState } from "../components.js";
+import { emptyState, option, selectField } from "../components.js";
 import { confirmModal, promptModal, toast } from "../ui.js";
 import { esc, icon } from "../utils.js";
 
+const SORT_OPTIONS = ["name_asc", "name_desc", "modified_desc", "modified_asc"];
+
 export async function topicsView(root, ctx) {
-  const topics = await api.topics.list();
+  const state = {
+    sort: SORT_OPTIONS.includes(ctx.params.sort) ? ctx.params.sort : "name_asc",
+  };
+  const topics = await api.topics.list({ sort: state.sort });
   if (ctx.isStale()) return;
 
   root.innerHTML = `
     <header class="page-header">
       <div class="page-header__main">
         <h1 class="page-title">Sujets</h1>
-        <p class="page-subtitle">Regroupez vos recherches et conversations par thème.</p>
+        <p class="page-subtitle">Regroupez vos recherches et conversations par thème, puis trie-les.</p>
       </div>
       <button class="cds--btn cds--btn--primary" id="btn-new-topic" type="button">
         <span>Nouveau sujet</span>${icon("add", 16, "cds--btn__icon")}
       </button>
     </header>
+
+    <form class="toolbar toolbar--topics" id="topic-filters">
+      <div class="toolbar__field">${selectField("f-topic-sort", "Trier par",
+        option("name_asc", "Nom (A à Z)", state.sort) +
+        option("name_desc", "Nom (Z à A)", state.sort) +
+        option("modified_desc", "Dernière modification (plus récente)", state.sort) +
+        option("modified_asc", "Dernière modification (plus ancienne)", state.sort))}</div>
+    </form>
 
     ${
       topics.length
@@ -42,7 +55,18 @@ export async function topicsView(root, ctx) {
           })
     }`;
 
-  const refresh = () => topicsView(root, ctx);
+  const refresh = () => {
+    ctx.params.sort = state.sort;
+    return topicsView(root, ctx);
+  };
+
+  root.querySelector("#topic-filters").addEventListener("submit", (event) => event.preventDefault());
+  root.querySelector("#f-topic-sort").addEventListener("change", (event) => {
+    state.sort = event.target.value;
+    ctx.params.sort = state.sort;
+    history.replaceState(null, "", `#/topics?sort=${encodeURIComponent(state.sort)}`);
+    refresh();
+  });
 
   root.querySelector("#btn-new-topic").addEventListener("click", async () => {
     const name = await promptModal({ title: "Nouveau sujet", label: "Nom du sujet", confirmLabel: "Créer" });
