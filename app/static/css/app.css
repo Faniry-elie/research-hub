@@ -715,6 +715,70 @@ body.cds--g100 .markdown-toc a:focus-visible { outline: 2px solid #78a9e8; outli
 .app-toasts .cds--toast-notification { pointer-events: auto; width: min(22rem, 100%); inline-size: min(22rem, 100%); }
 #modal-root .cds--modal-content { padding-inline-end: 1rem; margin-bottom: 2rem; }
 #modal-root .cds--modal-header { padding-inline-end: 7rem; }
+#modal-root .cds--modal-container {
+  --cds-background: #0f0f0f;
+  --cds-layer: #161616;
+  --cds-layer-01: #161616;
+  --cds-layer-02: #262626;
+  --cds-layer-03: #393939;
+  --cds-layer-accent-01: #333333;
+  --cds-layer-hover-01: #353535;
+  --cds-layer-selected-01: #393939;
+  --cds-field-01: #262626;
+  --cds-field-02: #262626;
+  --cds-text-primary: #f4f4f4;
+  --cds-text-secondary: #c6c6c6;
+  --cds-text-helper: #a8a8a8;
+  --cds-text-placeholder: #a8a8a8;
+  --cds-icon-primary: #f4f4f4;
+  --cds-icon-secondary: #c6c6c6;
+  --cds-border-subtle-01: #525252;
+  --cds-border-subtle-02: #6f6f6f;
+  --cds-border-strong-01: #8d8d8d;
+  --cds-border-interactive: #78a9ff;
+  --cds-link-primary: #78a9ff;
+  --cds-link-primary-hover: #a6c8ff;
+  --cds-focus: #78a9ff;
+  --cds-background-hover: #353535;
+  background: #0f0f0f;
+  color: #f4f4f4;
+  border-color: #525252;
+}
+#modal-root .cds--modal-header,
+#modal-root .cds--modal-content,
+#modal-root .cds--modal-footer {
+  background: #0f0f0f;
+  color: #f4f4f4;
+}
+#modal-root .cds--modal-header {
+  border-bottom: 1px solid #393939;
+}
+#modal-root .cds--modal-footer {
+  border-top: 1px solid #393939;
+}
+#modal-root .cds--modal-close:hover,
+#modal-root .cds--modal-expand:hover {
+  background: #353535;
+}
+#modal-root .cds--modal-close__icon,
+#modal-root .cds--modal-expand__icon {
+  fill: #f4f4f4;
+}
+#modal-root .cds--modal-container .cds--text-input,
+#modal-root .cds--modal-container .cds--text-area,
+#modal-root .cds--modal-container .cds--select-input {
+  background: #262626;
+  color: #f4f4f4;
+  border-color: #6f6f6f;
+}
+#modal-root .cds--modal-container .cds--label,
+#modal-root .cds--modal-container .cds--modal-header__heading {
+  color: #f4f4f4;
+}
+#modal-root .cds--modal-container .field-hint,
+#modal-root .cds--modal-container .meta-list dt {
+  color: #a8a8a8;
+}
 #modal-root .cds--modal-container--lg {
   max-width: none;
   width: calc(100% - 2rem);
@@ -751,7 +815,7 @@ body.cds--g100 .markdown-toc a:focus-visible { outline: 2px solid #78a9e8; outli
 #modal-root .cds--modal-container.is-expanded .cds--modal-content {
   max-height: none;
   flex: 1;
-  padding: 1.5rem 2rem 2rem;
+  padding: 1.5rem clamp(1.5rem, 4vw, 4rem) 3rem;
   margin: 0;
 }
 #modal-root .cds--modal.is-expanded .cds--modal-header {
@@ -775,6 +839,61 @@ body.cds--g100 .markdown-toc a:focus-visible { outline: 2px solid #78a9e8; outli
 .modal-detail-layout { display: flex; flex-direction: column; gap: 1.5rem; width: 100%; min-width: 0; }
 .modal-detail-layout > .detail-main { display: block; width: 100%; min-width: 0; }
 .modal-detail-layout > .detail-meta { width: 100%; min-width: 0; }
+#modal-root .cds--modal-container.is-expanded .modal-detail-head,
+#modal-root .cds--modal-container.is-expanded .modal-detail-layout {
+  width: min(100%, 88rem);
+  margin-inline: auto;
+}
+#modal-root .cds--modal-container.is-expanded .modal-detail-title {
+  font-size: clamp(2rem, 3vw, 3.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+#modal-root .cds--modal-container.is-expanded .detail-section__title {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  color: #f4f4f4;
+}
+#modal-root .cds--modal-container.is-expanded .detail-section {
+  padding-block: 1rem 1.75rem;
+  border-bottom-color: #393939;
+}
+#modal-root .cds--modal-container.is-expanded .prose,
+#modal-root .cds--modal-container.is-expanded .markdown {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: #e0e0e0;
+}
+#modal-root .cds--modal-container.is-expanded .markdown h1,
+#modal-root .cds--modal-container.is-expanded .markdown h2,
+#modal-root .cds--modal-container.is-expanded .markdown h3,
+#modal-root .cds--modal-container.is-expanded .markdown h4 {
+  color: #f4f4f4;
+}
+#modal-root .cds--modal-container.is-expanded .markdown pre,
+#modal-root .cds--modal-container.is-expanded .markdown code {
+  background: #1c1c1c;
+  border-color: #525252;
+  color: #e0e0e0;
+}
+#modal-root .cds--modal-container.is-expanded .markdown pre code {
+  background: transparent;
+}
+#modal-root .cds--modal-container.is-expanded .markdown-toc {
+  background: #1c1c1c;
+  border-left-color: #78a9ff;
+}
+#modal-root .cds--modal-container.is-expanded .markdown-toc a {
+  color: #a6c8ff;
+}
+#modal-root .cds--modal-container.is-expanded .markdown-toc a:hover,
+#modal-root .cds--modal-container.is-expanded .markdown-toc a:focus-visible {
+  background: #263b52;
+  color: #dceaff;
+}
+#modal-root .cds--modal-container.is-expanded .meta-list > div {
+  border-bottom-color: #393939;
+}
 .inline-delete-confirm {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   margin: 1rem 0; padding: 1rem;
