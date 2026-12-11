@@ -114,8 +114,42 @@ export async function openEntryDetailModal(id, { onChanged } = {}) {
             <div><dt>Modifiée le</dt><dd>${formatDate(entry.updated_at, true)}</dd></div>
           </dl>
         </aside>
+      </div>
+      <div class="reading-progress" role="progressbar" aria-label="Progression de lecture de la réponse"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="reading-progress__fill"></span>
       </div>`,
     onOpen: (modal) => {
+      const content = modal.querySelector(".cds--modal-content");
+      const answer = modal.querySelector(".detail-section--answer");
+      const progress = modal.querySelector(".reading-progress");
+      const progressFill = progress.querySelector(".reading-progress__fill");
+      const updateReadingProgress = () => {
+        const contentRect = content.getBoundingClientRect();
+        const answerRect = answer.getBoundingClientRect();
+        const answerTop = answerRect.top - contentRect.top + content.scrollTop;
+        const readableHeight = answerRect.height - content.clientHeight;
+        const position = readableHeight > 0
+          ? (content.scrollTop - answerTop) / readableHeight
+          : (content.scrollTop >= answerTop ? 1 : 0);
+        const percent = Math.round(Math.min(Math.max(position, 0), 1) * 100);
+        progressFill.style.transform = `scaleX(${percent / 100})`;
+        progress.setAttribute("aria-valuenow", String(percent));
+      };
+      const onResize = () => {
+        if (!modal.isConnected) {
+          window.removeEventListener("resize", onResize);
+          return;
+        }
+        updateReadingProgress();
+      };
+      content.addEventListener("scroll", updateReadingProgress, { passive: true });
+      window.addEventListener("resize", onResize);
+      modal.querySelector("[data-expand]").addEventListener("click", () =>
+        requestAnimationFrame(updateReadingProgress)
+      );
+      updateReadingProgress();
+
       modal.querySelectorAll("[data-copy]").forEach((button) =>
         button.addEventListener("click", async () => {
           try {

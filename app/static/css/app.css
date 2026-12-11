@@ -833,6 +833,34 @@ body.cds--g100 .markdown-toc a:focus-visible { outline: 2px solid #78a9e8; outli
 #modal-root .cds--modal.is-expanded .cds--modal-footer {
   display: none;
 }
+.reading-progress {
+  display: none;
+}
+#modal-root .cds--modal.is-expanded .reading-progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 9100;
+  display: block;
+  width: 100%;
+  height: 0.25rem;
+  overflow: hidden;
+  background: #393939;
+  border-radius: 0;
+}
+.reading-progress__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #78a9ff;
+  border-radius: inherit;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 80ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress__fill { transition: none; }
+}
 .modal-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
 .modal-detail-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .modal-detail-title { margin: 0.75rem 0 0; overflow-wrap: anywhere; }
