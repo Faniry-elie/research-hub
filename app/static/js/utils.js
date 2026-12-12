@@ -56,6 +56,7 @@ export async function copyText(text) {
 /* Icônes Carbon (viewBox 32). */
 const ICONS = {
   add: ["M17 15L17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"],
+  menu: ["M4 6H28V8H4zM4 24H28V26H4zM4 12H28V14H4zM4 18H28V20H4z"],
   close: ["M24 9.4L22.6 8 16 14.6 9.4 8 8 9.4 14.6 16 8 22.6 9.4 24 16 17.4 22.6 24 24 22.6 17.4 16z"],
   trash: [
     "M12 12H14V24H12zM18 12H20V24H18z",
