@@ -1,12 +1,25 @@
 import { api } from "../api.js";
 import { inlineError, option, selectField } from "../components.js";
 import { openModal, toast } from "../ui.js";
-import { esc, fieldLabels, icon } from "../utils.js";
+import { esc, fieldLabels, icon, renderMarkdown } from "../utils.js";
 
 const SUGGESTIONS = {
   ai: ["ChatGPT", "Claude", "Gemini", "Copilot", "Perplexity", "DeepSeek", "Le Chat (Mistral)", "Grok"],
   web: ["Google", "Bing", "DuckDuckGo", "YouTube", "Stack Overflow", "Reddit", "Wikipédia", "Documentation officielle"],
 };
+
+const MARKDOWN_TOOLS = [
+  ["bold", "<strong>B</strong>", "Mettre en gras"],
+  ["italic", "<em>I</em>", "Mettre en italique"],
+  ["h2", "H2", "Insérer un titre de niveau 2"],
+  ["h3", "H3", "Insérer un titre de niveau 3"],
+  ["ul", "Liste", "Insérer une liste à puces"],
+  ["ol", "Num.", "Insérer une liste numérotée"],
+  ["quote", "Citation", "Insérer une citation"],
+  ["code", "`</>`", "Insérer du code"],
+  ["code-block", "Bloc", "Insérer un bloc de code"],
+  ["link", "Lien", "Insérer un lien"],
+];
 
 const radio = (value, text, selected) => `
   <div class="cds--radio-button-wrapper">
@@ -33,6 +46,73 @@ const areaField = (name, label, value) => `
       <textarea id="f-${name}" name="${name}" class="cds--text-area cds--text-area--v2" rows="7">${esc(value)}</textarea>
     </div>
   </div>`;
+
+const markdownField = (label, value) => `
+  <div class="cds--form-item markdown-editor-field">
+    <label class="cds--label" for="f-answer" data-label="answer">${label}</label>
+    <div class="markdown-editor">
+      <div class="markdown-editor__toolbar" role="toolbar" aria-label="Outils Markdown">
+        ${MARKDOWN_TOOLS.map(([action, content, title]) => `
+          <button class="markdown-editor__tool" type="button" data-markdown-action="${action}"
+                  aria-label="${title}" title="${title}">${content}</button>`).join("")}
+      </div>
+      <div class="markdown-editor__workspace">
+        <div class="markdown-editor__source">
+          <textarea id="f-answer" name="answer" class="cds--text-area cds--text-area--v2"
+                    rows="14" spellcheck="true" aria-describedby="answer-markdown-help">${esc(value)}</textarea>
+        </div>
+        <div class="markdown-editor__preview" aria-label="Aperçu de la réponse">
+          <div class="markdown-editor__preview-label">Aperçu en direct</div>
+          <div class="markdown markdown-editor__preview-content" id="answer-markdown-preview"></div>
+        </div>
+      </div>
+    </div>
+    <div class="field-hint" id="answer-markdown-help">Markdown pris en charge · Les modifications sont prévisualisées en direct.</div>
+  </div>`;
+
+function applyMarkdownAction(textarea, action) {
+  const value = textarea.value;
+  const start = textarea.selectionStart;
+  const end = textarea.selectionEnd;
+  const selected = value.slice(start, end);
+  const wrap = (before, after = before, placeholder = "texte") => {
+    const content = selected || placeholder;
+    textarea.setRangeText(`${before}${content}${after}`, start, end, "end");
+    textarea.setSelectionRange(start + before.length, start + before.length + content.length);
+  };
+  const prefixLines = (prefix) => {
+    const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+    let lineEnd = value.indexOf("\n", end);
+    if (lineEnd === -1) lineEnd = value.length;
+    if (end > lineStart && value[end - 1] === "\n") lineEnd = end - 1;
+    const lines = value.slice(lineStart, lineEnd).split("\n");
+    const replacement = lines.map((line, index) =>
+      `${typeof prefix === "function" ? prefix(index) : prefix}${line}`
+    ).join("\n");
+    textarea.setRangeText(replacement, lineStart, lineEnd, selected ? "select" : "end");
+  };
+
+  switch (action) {
+    case "bold": wrap("**", "**", "texte en gras"); break;
+    case "italic": wrap("*", "*", "texte en italique"); break;
+    case "h2": prefixLines("## "); break;
+    case "h3": prefixLines("### "); break;
+    case "ul": prefixLines("- "); break;
+    case "ol": prefixLines((index) => `${index + 1}. `); break;
+    case "quote": prefixLines("> "); break;
+    case "code": wrap("`", "`", "code"); break;
+    case "code-block": wrap("```\n", "\n```", "code"); break;
+    case "link": {
+      const label = selected || "texte du lien";
+      textarea.setRangeText(`[${label}](https://)`, start, end, "end");
+      const urlStart = start + label.length + 3;
+      textarea.setSelectionRange(urlStart, urlStart + "https://".length);
+      break;
+    }
+    default: return;
+  }
+  textarea.focus();
+}
 
 export async function openEntryFormModal({ id = null, defaults = {}, onSaved } = {}) {
   const [topics, existing] = await Promise.all([
@@ -101,7 +181,7 @@ export async function openEntryFormModal({ id = null, defaults = {}, onSaved } =
             </div>
           </div>
           <div class="span-2">${areaField("question", labels.question, entry.question)}</div>
-          <div class="span-2">${areaField("answer", labels.answer, entry.answer)}</div>
+          <div class="span-2">${markdownField(labels.answer, entry.answer)}</div>
           <div>${textField("url", labels.url, entry.url, 'type="url" maxlength="500" placeholder="https://…"')}</div>
           <div>
             ${textField("tags", "Tags", entry.tags, 'maxlength="255" placeholder="réseau, sdn, cours"')}
@@ -136,6 +216,34 @@ export async function openEntryFormModal({ id = null, defaults = {}, onSaved } =
         $('[data-label="answer"]').textContent = labelsForKind.answer;
         $('[data-label="url"]').textContent = labelsForKind.url;
       };
+
+      const answer = $("#f-answer");
+      const answerPreview = $("#answer-markdown-preview");
+      const markdownToolbar = form.querySelector(".markdown-editor__toolbar");
+      const refreshAnswerPreview = () => {
+        answerPreview.innerHTML = answer.value.trim()
+          ? renderMarkdown(answer.value)
+          : `<p class="markdown-editor__empty">L’aperçu de votre réponse apparaîtra ici.</p>`;
+      };
+      markdownToolbar.addEventListener("mousedown", (event) => {
+        if (event.target.closest("[data-markdown-action]")) event.preventDefault();
+      });
+      markdownToolbar.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-markdown-action]");
+        if (!button) return;
+        applyMarkdownAction(answer, button.dataset.markdownAction);
+        refreshAnswerPreview();
+      });
+      answer.addEventListener("input", refreshAnswerPreview);
+      answer.addEventListener("keydown", (event) => {
+        if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+        const action = { b: "bold", i: "italic", k: "code" }[event.key.toLowerCase()];
+        if (!action) return;
+        event.preventDefault();
+        applyMarkdownAction(answer, action);
+        refreshAnswerPreview();
+      });
+      refreshAnswerPreview();
 
       form.querySelectorAll('input[name="kind"]').forEach((radioInput) =>
         radioInput.addEventListener("change", () => {
