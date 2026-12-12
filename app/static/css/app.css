@@ -924,7 +924,7 @@ body.cds--g100 .markdown-toc a:focus-visible { outline: 2px solid #78a9e8; outli
 #modal-root .cds--modal-container.is-expanded .markdown pre code {
   background: transparent;
 }
-#modal-root .cds--modal-container.is-expanded .markdown-toc {
+#modal-root .cds--modal-container .markdown-toc {
   background: #1c1c1c;
   border-left-color: #78a9ff;
 }
