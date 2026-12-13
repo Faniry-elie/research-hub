@@ -1082,7 +1082,13 @@ body.cds--g100 .markdown-toc a:focus-visible { outline: 2px solid #78a9e8; outli
 .markdown p, .markdown ul, .markdown ol { margin: 0 0 1.125rem; }
 .markdown ul, .markdown ol { padding-inline-start: 1.5rem; }
 .markdown li { padding-inline-start: 0.2rem; }
-.markdown li::marker { color: var(--cds-link-primary); font-weight: 600; }
+.markdown li::marker { color: var(--cds-text-secondary); }
+.markdown > ul > li { margin-block: 0.35rem; }
+.markdown > ul > li::marker {
+  content: "-  ";
+  color: var(--cds-link-primary);
+  font-weight: 600;
+}
 .markdown ul ul { list-style-type: circle; }
 .markdown ul ul ul { list-style-type: square; }
 .markdown ol ol { list-style-type: lower-alpha; }
