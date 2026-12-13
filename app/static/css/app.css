@@ -15,15 +15,15 @@
 }
 
 body.cds--g10 {
-  --app-bg: #f6f7f9;
+  --app-bg: #f3f2ef;
   --app-bg-elevated: #ffffff;
-  --app-bg-subtle: #eef1f4;
-  --app-bg-hover: #e7ebef;
-  --app-text: #20252b;
-  --app-text-secondary: #59636e;
-  --app-text-muted: #737d87;
-  --app-border: #d8dde3;
-  --app-border-strong: #aeb6bf;
+  --app-bg-subtle: #ebe9e5;
+  --app-bg-hover: #e2dfda;
+  --app-text: #252426;
+  --app-text-secondary: #5f5b60;
+  --app-text-muted: #746f74;
+  --app-border: #d8d4ce;
+  --app-border-strong: #aaa49d;
   --app-link: #8d0000;
   --app-link-hover: #5f0000;
   --app-focus: #a30000;
@@ -33,12 +33,12 @@ body.cds--g10 {
   --cds-background: var(--app-bg);
   --cds-layer-01: var(--app-bg-elevated);
   --cds-layer-02: var(--app-bg-subtle);
-  --cds-layer-03: #e2e6ea;
-  --cds-layer-accent-01: #e9edf1;
+  --cds-layer-03: #dedbd6;
+  --cds-layer-accent-01: #e8e5e0;
   --cds-layer-hover-01: var(--app-bg-hover);
   --cds-layer-selected-01: #f2dddd;
   --cds-field-01: #ffffff;
-  --cds-field-02: #f1f3f5;
+  --cds-field-02: #eeeae6;
   --cds-text-primary: var(--app-text);
   --cds-text-secondary: var(--app-text-secondary);
   --cds-text-helper: var(--app-text-muted);
@@ -783,12 +783,10 @@ body.cds--g100 .cds--tag--teal {
   min-width: 0;
   flex: 1 1 16rem;
   margin: 0;
-  overflow: hidden;
   font-size: 0.95rem;
   font-weight: 650;
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .entry-row__title button {
@@ -1199,14 +1197,22 @@ body.cds--g100 .cds--tag--teal {
 
 .markdown-toc__header {
   position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
+  inset-block-start: -1rem;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.25rem 0 0.5rem;
+  margin: -1rem -1rem 0;
+  padding: 1rem 1rem 0.75rem;
   background: var(--app-bg-elevated);
+  border-bottom: 1px solid var(--app-border);
+  box-shadow: 0 0.35rem 0.65rem rgba(18, 24, 33, 0.08);
+  isolation: isolate;
+}
+
+body.cds--g100 .markdown-toc__header {
+  box-shadow: 0 0.35rem 0.65rem rgba(0, 0, 0, 0.28);
 }
 
 .markdown-toc__title {
